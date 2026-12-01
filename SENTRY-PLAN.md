@@ -31,7 +31,7 @@ TypeScript/Node (core library) + Vite/React local web UI + Obsidian plugin (Type
 Core logic lives in a framework-agnostic `runbook-core` package (scanners, rule engine, checklist builder, exporters). The Obsidian plugin (`obsidian-plugin/`) imports only that package and adds a sidebar view + commands; the web UI imports the same package. To ship as a plugin: build core, bundle the plugin with esbuild, and drop main.js + manifest.json into the vault's .obsidian/plugins/evidence-runbook/.
 
 ## Steps
-- [ ] 1. Set up pnpm/npm workspace with packages/runbook-core, apps/web, obsidian-plugin, and a vitest test harness; run `npm test` to confirm green
+- [x] 1. Set up pnpm/npm workspace with packages/runbook-core, apps/web, obsidian-plugin, and a vitest test harness; run `npm test` to confirm green
 - [ ] 2. Implement git scanner: parse `git log --since` output into structured events (hash, author, message, files); test with a fixture repo
 - [ ] 3. Implement issue/log scanners: parse exported issues (JSON/CSV) and .log/.txt files into evidence events; test with fixtures
 - [ ] 4. Build deterministic rule engine: map evidence patterns (error keywords, deploy commits, open issues) to checklist items with severity; test rules
