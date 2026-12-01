@@ -22,3 +22,6 @@ export type { LogEvent } from "./scanners/logs";
 
 export { defaultRules, evaluateRules, sortBySeverity, severityRank } from "./rules/engine";
 export type { Rule, RuleContext, ChecklistItem, Severity } from "./rules/engine";
+
+export { generateChecklist } from "./checklist/generator";
+export type { GeneratedChecklist, EvidenceLink, GenerateOptions } from "./checklist/generator";
