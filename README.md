@@ -59,11 +59,11 @@ A local Vite + React app with a small Node server (no external services).
 
 ```bash
 npm run build -w packages/runbook-core
-npm run dev -w apps/web        # Vite dev server (proxies /api to :8787)
-# or serve the production build:
-npm run build -w apps/web
-npm run serve -w apps/web      # http://127.0.0.1:8787
+npm run serve -w apps/web      # production server on http://127.0.0.1:8787 (required for /api)
+npm run dev -w apps/web        # Vite dev server on :5173 (proxies /api to :8787)
 ```
+
+> **Note:** the Vite dev server does **not** serve `/api` itself — it proxies `/api` to the production server on `127.0.0.1:8787`. Start `npm run serve -w apps/web` first (in a separate terminal) or API calls from the dev UI will fail. The production server serves the built app and the API together on :8787.
 
 Features: file picker / folder scan, evidence table, editable owner/status checklist, one-click export (Markdown / JSON / HTML).
 
