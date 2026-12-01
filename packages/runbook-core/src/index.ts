@@ -19,3 +19,6 @@ export { parseIssues, scanIssuesFile } from "./scanners/issues";
 export type { IssueEvent } from "./scanners/issues";
 export { parseLog, scanLogFile } from "./scanners/logs";
 export type { LogEvent } from "./scanners/logs";
+
+export { defaultRules, evaluateRules, sortBySeverity, severityRank } from "./rules/engine";
+export type { Rule, RuleContext, ChecklistItem, Severity } from "./rules/engine";
