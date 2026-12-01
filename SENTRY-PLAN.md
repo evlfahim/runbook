@@ -32,7 +32,7 @@ Core logic lives in a framework-agnostic `runbook-core` package (scanners, rule 
 
 ## Steps
 - [x] 1. Set up pnpm/npm workspace with packages/runbook-core, apps/web, obsidian-plugin, and a vitest test harness; run `npm test` to confirm green
-- [ ] 2. Implement git scanner: parse `git log --since` output into structured events (hash, author, message, files); test with a fixture repo
+- [x] 2. Implement git scanner: parse `git log --since` output into structured events (hash, author, message, files); test with a fixture repo
 - [ ] 3. Implement issue/log scanners: parse exported issues (JSON/CSV) and .log/.txt files into evidence events; test with fixtures
 - [ ] 4. Build deterministic rule engine: map evidence patterns (error keywords, deploy commits, open issues) to checklist items with severity; test rules
 - [ ] 5. Build checklist generator: dedupe, assign owners from git author/issue assignee, attach evidence links; test output shape

@@ -12,6 +12,5 @@ export interface EvidenceEvent {
   raw?: string;
 }
 
-export function placeholder(): string {
-  return "runbook-core";
-}
+export { parseGitLog, scanGitLog } from "./scanners/git";
+export type { GitCommitEvent, ScanGitOptions } from "./scanners/git";
