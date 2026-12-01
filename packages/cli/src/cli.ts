@@ -34,22 +34,30 @@ Options:
   -h, --help       Show this help
 `;
 
+function takeValue(flag: string, args: string[], inline: string | undefined): string {
+  if (inline !== undefined) {
+    if (!inline.trim()) throw new Error(`missing value for ${flag}`);
+    return inline;
+  }
+  const v = args.shift();
+  if (v === undefined || v.startsWith("--")) throw new Error(`missing value for ${flag}`);
+  return v;
+}
+
 export function parseArgs(argv: string[]): CliOptions {
   const opts: CliOptions = {};
   const args = [...argv];
   opts.command = args.shift();
   while (args.length) {
     const a = args.shift()!;
-    if (a === "--export") opts.exportFormat = args.shift() as CliOptions["exportFormat"];
-    else if (a.startsWith("--export=")) opts.exportFormat = a.slice("--export=".length) as CliOptions["exportFormat"];
-    else if (a === "--out") opts.out = args.shift();
-    else if (a.startsWith("--out=")) opts.out = a.slice("--out=".length);
-    else if (a === "--since") opts.since = args.shift();
-    else if (a.startsWith("--since=")) opts.since = a.slice("--since=".length);
-    else if (a === "--title") opts.title = args.shift();
-    else if (a.startsWith("--title=")) opts.title = a.slice("--title=".length);
-    else if (a === "--notes") opts.notes = args.shift();
-    else if (a.startsWith("--notes=")) opts.notes = a.slice("--notes=".length);
+    const eq = a.indexOf("=");
+    const flag = eq === -1 ? a : a.slice(0, eq);
+    const inline = eq === -1 ? undefined : a.slice(eq + 1);
+    if (flag === "--export") opts.exportFormat = takeValue("--export", args, inline) as CliOptions["exportFormat"];
+    else if (flag === "--out") opts.out = takeValue("--out", args, inline);
+    else if (flag === "--since") opts.since = takeValue("--since", args, inline);
+    else if (flag === "--title") opts.title = takeValue("--title", args, inline);
+    else if (flag === "--notes") opts.notes = takeValue("--notes", args, inline);
     else if (a === "--stdout") opts.stdout = true;
     else if (a === "-h" || a === "--help") opts.help = true;
     else if (!a.startsWith("-") && !opts.path) opts.path = a;
@@ -99,6 +107,9 @@ export function run(argv: string[], io: { stdout: (s: string) => void; stderr: (
   if (!["md", "json", "html"].includes(fmt)) { io.stderr(`error: unknown export format: ${fmt}\n`); return 2; }
 
   const { events, skipped } = scanPath(dir, opts.since);
+  if (opts.since && !events.some((e) => e.source === "git")) {
+    io.stderr(`warning: no git commits found for --since range '${opts.since}' (check the range)\n`);
+  }
   const checklist = generateChecklist(events);
   const meta = { title: opts.title, notes: opts.notes, skippedFiles: skipped };
   const output = fmt === "md" ? exportMarkdown(checklist, meta) : fmt === "json" ? exportJSON(checklist, meta) : exportHTML(checklist, meta);

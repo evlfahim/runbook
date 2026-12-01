@@ -74,4 +74,37 @@ describe("run", () => {
   it("returns 2 on missing path", () => {
     expect(run(["scan"], { stdout: () => {}, stderr: () => {} })).toBe(2);
   });
+
+  it("errors on missing --export value", () => {
+    expect(() => parseArgs(["scan", "/tmp/x", "--export"])).toThrow(/missing value/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--export="])).toThrow(/missing value/);
+  });
+
+  it("errors on missing --out/--title/--notes values", () => {
+    expect(() => parseArgs(["scan", "/tmp/x", "--out"])).toThrow(/missing value/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--title"])).toThrow(/missing value/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--notes"])).toThrow(/missing value/);
+  });
+
+  it("returns 2 on invalid --export format", () => {
+    expect(run(["scan", repo, "--export", "yaml"], { stdout: () => {}, stderr: () => {} })).toBe(2);
+  });
+
+  it("returns 2 on missing --since value", () => {
+    expect(run(["scan", repo, "--since"], { stdout: () => {}, stderr: () => {} })).toBe(2);
+  });
+
+  it("warns when git returns empty log for --since", () => {
+    let err = "";
+    const code = run(["scan", repo, "--since", "bogus range", "--stdout"], { stdout: () => {}, stderr: (s) => (err += s) });
+    expect(code).toBe(0);
+    expect(err).toMatch(/no git commits/);
+  });
+
+  it("does not warn when git returns commits for --since", () => {
+    let err = "";
+    const code = run(["scan", repo, "--since", "2020-01-01", "--stdout"], { stdout: () => {}, stderr: (s) => (err += s) });
+    expect(code).toBe(0);
+    expect(err).not.toMatch(/no git commits/);
+  });
 });
