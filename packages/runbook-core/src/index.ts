@@ -28,3 +28,6 @@ export type { GeneratedChecklist, EvidenceLink, GenerateOptions } from "./checkl
 
 export { buildSession, exportMarkdown, exportJSON, exportHTML } from "./exporters/index.js";
 export type { Session, SessionMeta } from "./exporters/index.js";
+
+export { enrichSummary, buildPrompt, fallbackSummary } from "./llm/enrich.js";
+export type { EnrichOptions, EnrichResult } from "./llm/enrich.js";
