@@ -1,0 +1,10 @@
+.evidence-runbook-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.evidence-runbook-item { border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 8px; }
+.evidence-runbook-item.severity-error { border-left: 4px solid var(--text-error); }
+.evidence-runbook-item.severity-warning { border-left: 4px solid var(--text-warning); }
+.evidence-runbook-item.severity-info { border-left: 4px solid var(--text-muted); }
+.evidence-runbook-badge { font-size: 0.7em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: var(--background-modifier-hover); margin-right: 6px; }
+.evidence-runbook-meta { font-size: 0.8em; color: var(--text-muted); margin-top: 4px; }
+.evidence-runbook-evidence { font-size: 0.75em; color: var(--text-faint); margin-top: 2px; word-break: break-all; }
+.evidence-runbook-stats { font-size: 0.85em; color: var(--text-muted); margin-bottom: 8px; }
+.evidence-runbook-empty { color: var(--text-muted); }

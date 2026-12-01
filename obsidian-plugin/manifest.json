@@ -1,0 +1,9 @@
+{
+  "id": "evidence-runbook",
+  "name": "Evidence Runbook",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Local-first incident runbook generator: turns git/issues/logs into an owner-assigned, evidence-linked checklist",
+  "author": "evidence-runbook",
+  "isDesktopOnly": false
+}
