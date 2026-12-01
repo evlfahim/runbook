@@ -36,7 +36,7 @@ Core logic lives in a framework-agnostic `runbook-core` package (scanners, rule 
 - [x] 3. Implement issue/log scanners: parse exported issues (JSON/CSV) and .log/.txt files into evidence events; test with fixtures
 - [x] 4. Build deterministic rule engine: map evidence patterns (error keywords, deploy commits, open issues) to checklist items with severity; test rules
 - [x] 5. Build checklist generator: dedupe, assign owners from git author/issue assignee, attach evidence links; test output shape
-- [ ] 6. Implement exporters: Markdown (Obsidian frontmatter + checklist), JSON session, HTML brief; test golden outputs
+- [x] 6. Implement exporters: Markdown (Obsidian frontmatter + checklist), JSON session, HTML brief; test golden outputs
 - [ ] 7. Build local web UI (Vite + React): file picker/folder scan, evidence table, editable owner/status checklist, export button; verify with `npm run dev`
 - [ ] 8. Build Obsidian plugin: manifest.json, esbuild bundle, sidebar panel + 'Generate runbook' command; verify by loading in a test vault
 - [ ] 9. Add optional local LLM enrichment hook (Ollama, off by default) that drafts a summary from evidence; test with stub

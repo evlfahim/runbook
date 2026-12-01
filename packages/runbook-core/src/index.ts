@@ -25,3 +25,6 @@ export type { Rule, RuleContext, ChecklistItem, Severity } from "./rules/engine"
 
 export { generateChecklist } from "./checklist/generator";
 export type { GeneratedChecklist, EvidenceLink, GenerateOptions } from "./checklist/generator";
+
+export { buildSession, exportMarkdown, exportJSON, exportHTML } from "./exporters";
+export type { Session, SessionMeta } from "./exporters";
