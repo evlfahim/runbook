@@ -14,3 +14,8 @@ export interface EvidenceEvent {
 
 export { parseGitLog, scanGitLog } from "./scanners/git";
 export type { GitCommitEvent, ScanGitOptions } from "./scanners/git";
+
+export { parseIssues, scanIssuesFile } from "./scanners/issues";
+export type { IssueEvent } from "./scanners/issues";
+export { parseLog, scanLogFile } from "./scanners/logs";
+export type { LogEvent } from "./scanners/logs";
