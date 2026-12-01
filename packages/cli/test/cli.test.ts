@@ -151,3 +151,28 @@ describe("isValidSince", () => {
     }
   });
 });
+
+describe("run: missing flag values", () => {
+  it("returns 2 with usage on missing --title/--notes/--out/--since values", () => {
+    for (const args of [
+      ["scan", repo, "--title"],
+      ["scan", repo, "--notes"],
+      ["scan", repo, "--out"],
+      ["scan", repo, "--since"],
+      ["scan", repo, "--export"],
+    ]) {
+      let err = "";
+      const code = run(args, { stdout: () => {}, stderr: (s) => (err += s) });
+      expect(code, args.join(" ")).toBe(2);
+      expect(err).toMatch(/missing value/);
+      expect(err).toMatch(/Usage:/);
+    }
+  });
+
+  it("returns 2 on invalid --since range via run()", () => {
+    let err = "";
+    const code = run(["scan", repo, "--since", "bogus range"], { stdout: () => {}, stderr: (s) => (err += s) });
+    expect(code).toBe(2);
+    expect(err).toMatch(/invalid value for --since/);
+  });
+});

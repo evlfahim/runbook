@@ -45,4 +45,4 @@ Core logic lives in a framework-agnostic `runbook-core` package (scanners, rule 
 - [x] 12. Error out on missing/invalid --export, --out, --title, --notes values and on an unparseable --since range (warn when git returns empty log)
 - [x] 13. Echo the scanned path in /api/scan 400 errors to match CLI clarity
 - [x] 14. Document in README that the web dev server requires the :8787 production server running for /api
-- [ ] 15. Add a CLI test for invalid --since range and missing flag values
+- [x] 15. Add a CLI test for invalid --since range and missing flag values
