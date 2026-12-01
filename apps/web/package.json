@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "serve": "node server.mjs",
     "build": "tsc -p tsconfig.json && vite build",
     "test": "vitest run"
   },
@@ -12,6 +13,8 @@
     "runbook-core": "*"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",

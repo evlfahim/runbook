@@ -1,4 +1,4 @@
-import type { GeneratedChecklist } from "../checklist/generator";
+import type { GeneratedChecklist } from "../checklist/generator.js";
 
 export interface SessionMeta {
   title?: string;

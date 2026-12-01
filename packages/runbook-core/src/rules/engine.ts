@@ -1,4 +1,4 @@
-import type { EvidenceEvent, GitCommitEvent, IssueEvent, LogEvent } from "../index";
+import type { EvidenceEvent, GitCommitEvent, IssueEvent, LogEvent } from "../index.js";
 
 export type Severity = "info" | "warning" | "error";
 

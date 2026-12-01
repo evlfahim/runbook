@@ -12,19 +12,19 @@ export interface EvidenceEvent {
   raw?: string;
 }
 
-export { parseGitLog, scanGitLog } from "./scanners/git";
-export type { GitCommitEvent, ScanGitOptions } from "./scanners/git";
+export { parseGitLog, scanGitLog } from "./scanners/git.js";
+export type { GitCommitEvent, ScanGitOptions } from "./scanners/git.js";
 
-export { parseIssues, scanIssuesFile } from "./scanners/issues";
-export type { IssueEvent } from "./scanners/issues";
-export { parseLog, scanLogFile } from "./scanners/logs";
-export type { LogEvent } from "./scanners/logs";
+export { parseIssues, scanIssuesFile } from "./scanners/issues.js";
+export type { IssueEvent } from "./scanners/issues.js";
+export { parseLog, scanLogFile } from "./scanners/logs.js";
+export type { LogEvent } from "./scanners/logs.js";
 
-export { defaultRules, evaluateRules, sortBySeverity, severityRank } from "./rules/engine";
-export type { Rule, RuleContext, ChecklistItem, Severity } from "./rules/engine";
+export { defaultRules, evaluateRules, sortBySeverity, severityRank } from "./rules/engine.js";
+export type { Rule, RuleContext, ChecklistItem, Severity } from "./rules/engine.js";
 
-export { generateChecklist } from "./checklist/generator";
-export type { GeneratedChecklist, EvidenceLink, GenerateOptions } from "./checklist/generator";
+export { generateChecklist } from "./checklist/generator.js";
+export type { GeneratedChecklist, EvidenceLink, GenerateOptions } from "./checklist/generator.js";
 
-export { buildSession, exportMarkdown, exportJSON, exportHTML } from "./exporters";
-export type { Session, SessionMeta } from "./exporters";
+export { buildSession, exportMarkdown, exportJSON, exportHTML } from "./exporters/index.js";
+export type { Session, SessionMeta } from "./exporters/index.js";

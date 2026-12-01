@@ -1,6 +1,6 @@
-import type { EvidenceEvent } from "../index";
-import { evaluateRules, sortBySeverity } from "../rules/engine";
-import type { ChecklistItem, Rule } from "../rules/engine";
+import type { EvidenceEvent } from "../index.js";
+import { evaluateRules, sortBySeverity } from "../rules/engine.js";
+import type { ChecklistItem, Rule } from "../rules/engine.js";
 
 export interface EvidenceLink {
   ref: string;

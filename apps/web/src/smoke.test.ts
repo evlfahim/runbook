@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { App } from "./main";
+import { App } from "./App";
 
 describe("web-ui", () => {
-  it("renders placeholder", () => {
-    expect(App()).toBe("runbook web ui");
+  it("exports App component", () => {
+    expect(typeof App).toBe("function");
   });
 });
