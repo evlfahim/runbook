@@ -1,0 +1,15 @@
+{
+  "name": "evidence-runbook",
+  "version": "0.1.0",
+  "description": "Local-first incident runbook generator CLI",
+  "type": "module",
+  "bin": { "evidence-runbook": "./dist/cli.js" },
+  "main": "./dist/cli.js",
+  "exports": { ".": { "types": "./dist/cli.d.ts", "import": "./dist/cli.js" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": { "runbook-core": "*" },
+  "devDependencies": { "@types/node": "^26.6.11", "typescript": "^5.6.0", "vitest": "^2.1.0" }
+}

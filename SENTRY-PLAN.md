@@ -40,5 +40,5 @@ Core logic lives in a framework-agnostic `runbook-core` package (scanners, rule 
 - [x] 7. Build local web UI (Vite + React): file picker/folder scan, evidence table, editable owner/status checklist, export button; verify with `npm run dev`
 - [x] 8. Build Obsidian plugin: manifest.json, esbuild bundle, sidebar panel + 'Generate runbook' command; verify by loading in a test vault
 - [x] 9. Add optional local LLM enrichment hook (Ollama, off by default) that drafts a summary from evidence; test with stub
-- [ ] 10. Add CLI: `evidence-runbook scan <path> --export md` producing a runbook file; test end-to-end on fixture repo
+- [x] 10. Add CLI: `evidence-runbook scan <path> --export md` producing a runbook file; test end-to-end on fixture repo
 - [ ] 11. Write README: quick start, CLI/web/plugin usage, how to build and install the Obsidian plugin, and how to extend rules
