@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
-import { join, extname, basename, resolve } from "node:path";
+import { join, extname, basename, resolve, dirname } from "node:path";
 import {
   scanGitLog, parseIssues, parseLog, generateChecklist,
   exportMarkdown, exportJSON, exportHTML,
@@ -34,14 +34,39 @@ Options:
   -h, --help       Show this help
 `;
 
+const EXPORT_FORMATS = ["md", "json", "html"] as const;
+
 function takeValue(flag: string, args: string[], inline: string | undefined): string {
   if (inline !== undefined) {
     if (!inline.trim()) throw new Error(`missing value for ${flag}`);
     return inline;
   }
-  const v = args.shift();
-  if (v === undefined || v.startsWith("--")) throw new Error(`missing value for ${flag}`);
+  const v = args[0];
+  if (v === undefined || v.startsWith("--") || !v.trim()) throw new Error(`missing value for ${flag}`);
+  args.shift();
   return v;
+}
+
+const UNIT = "(?:second|minute|hour|day|week|month|year)s?";
+const RELATIVE_RE = new RegExp(`^(?:\\d+ ?${UNIT} ?,? ?)+(?:ago)?$`);
+const KEYWORD_RE = new RegExp(`^(?:now|today|yesterday|midnight|noon|last ${UNIT}|(?:yesterday|today) (?:midnight|noon))$`);
+
+/**
+ * True if `range` looks like a date git's --since understands: an absolute date
+ * (anything Date.parse accepts, e.g. "2026-11-01" or ISO timestamps), "@<unix>",
+ * relative forms like "24 hours ago" / "2.weeks.ago" / "1 day 3 hours ago",
+ * or keywords such as "yesterday" / "last week". git itself silently treats
+ * garbage as "now", so we validate up front instead.
+ */
+export function isValidSince(range: string): boolean {
+  const s = range.trim();
+  if (!s) return false;
+  if (/^@\d+$/.test(s)) return true;
+  const norm = s.toLowerCase().replace(/[._]/g, " ").replace(/\s+/g, " ").trim();
+  if (RELATIVE_RE.test(norm) || KEYWORD_RE.test(norm)) return true;
+  // V8's Date.parse is lenient ("5", "foo 1" parse); require a year or month name.
+  if (!/\b\d{4}\b/.test(s) && !/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s)) return false;
+  return !Number.isNaN(Date.parse(s));
 }
 
 export function parseArgs(argv: string[]): CliOptions {
@@ -53,9 +78,21 @@ export function parseArgs(argv: string[]): CliOptions {
     const eq = a.indexOf("=");
     const flag = eq === -1 ? a : a.slice(0, eq);
     const inline = eq === -1 ? undefined : a.slice(eq + 1);
-    if (flag === "--export") opts.exportFormat = takeValue("--export", args, inline) as CliOptions["exportFormat"];
+    if (flag === "--export") {
+      const fmt = takeValue("--export", args, inline).trim().toLowerCase();
+      if (!(EXPORT_FORMATS as readonly string[]).includes(fmt)) {
+        throw new Error(`invalid value for --export: '${fmt}' (expected one of: ${EXPORT_FORMATS.join(", ")})`);
+      }
+      opts.exportFormat = fmt as CliOptions["exportFormat"];
+    }
     else if (flag === "--out") opts.out = takeValue("--out", args, inline);
-    else if (flag === "--since") opts.since = takeValue("--since", args, inline);
+    else if (flag === "--since") {
+      const since = takeValue("--since", args, inline);
+      if (!isValidSince(since)) {
+        throw new Error(`invalid value for --since: '${since}' (use e.g. "24 hours ago", "2.weeks.ago", "yesterday" or "2026-11-01")`);
+      }
+      opts.since = since;
+    }
     else if (flag === "--title") opts.title = takeValue("--title", args, inline);
     else if (flag === "--notes") opts.notes = takeValue("--notes", args, inline);
     else if (a === "--stdout") opts.stdout = true;
@@ -66,16 +103,18 @@ export function parseArgs(argv: string[]): CliOptions {
   return opts;
 }
 
-export function scanPath(dir: string, since?: string): { events: EvidenceEvent[]; skipped: string[] } {
+export function scanPath(dir: string, since?: string): { events: EvidenceEvent[]; skipped: string[]; gitScanned: boolean } {
   const events: EvidenceEvent[] = [];
   const skipped: string[] = [];
+  let gitScanned = false;
   if (existsSync(join(dir, ".git"))) {
     try {
       events.push(...scanGitLog(dir, since ? { since } : {}));
+      gitScanned = true;
     } catch (e) { skipped.push(`git: ${(e as Error).message}`); }
   }
   let entries: string[] = [];
-  try { entries = readdirSync(dir); } catch (e) { return { events, skipped: [`read dir: ${(e as Error).message}`] }; }
+  try { entries = readdirSync(dir); } catch (e) { return { events, skipped: [...skipped, `read dir: ${(e as Error).message}`], gitScanned }; }
   for (const name of entries) {
     const p = join(dir, name);
     let st; try { st = statSync(p); } catch { continue; }
@@ -92,7 +131,7 @@ export function scanPath(dir: string, since?: string): { events: EvidenceEvent[]
       } catch (e) { skipped.push(`${name}: ${(e as Error).message}`); }
     }
   }
-  return { events, skipped };
+  return { events, skipped, gitScanned };
 }
 
 export function run(argv: string[], io: { stdout: (s: string) => void; stderr: (s: string) => void } = { stdout: (s) => process.stdout.write(s), stderr: (s) => process.stderr.write(s) }): number {
@@ -104,11 +143,18 @@ export function run(argv: string[], io: { stdout: (s: string) => void; stderr: (
   const dir = resolve(opts.path);
   if (!existsSync(dir)) { io.stderr(`error: path not found: ${dir}\n`); return 2; }
   const fmt = opts.exportFormat ?? "md";
-  if (!["md", "json", "html"].includes(fmt)) { io.stderr(`error: unknown export format: ${fmt}\n`); return 2; }
+  if (opts.out !== undefined && !opts.stdout) {
+    const outPath = resolve(opts.out);
+    if (existsSync(outPath) && statSync(outPath).isDirectory()) { io.stderr(`error: invalid value for --out: '${opts.out}' is a directory\n`); return 2; }
+    const parent = dirname(outPath);
+    if (!existsSync(parent) || !statSync(parent).isDirectory()) { io.stderr(`error: invalid value for --out: directory not found: ${parent}\n`); return 2; }
+  }
 
-  const { events, skipped } = scanPath(dir, opts.since);
-  if (opts.since && !events.some((e) => e.source === "git")) {
-    io.stderr(`warning: no git commits found for --since range '${opts.since}' (check the range)\n`);
+  const { events, skipped, gitScanned } = scanPath(dir, opts.since);
+  if (gitScanned && !events.some((e) => e.source === "git")) {
+    io.stderr(opts.since
+      ? `warning: git log returned no commits for --since range '${opts.since}' (check the range)\n`
+      : `warning: git log returned no commits (empty repository?)\n`);
   }
   const checklist = generateChecklist(events);
   const meta = { title: opts.title, notes: opts.notes, skippedFiles: skipped };

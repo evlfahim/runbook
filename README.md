@@ -43,6 +43,8 @@ Options:
 | `--notes <n>` | Notes to include in the session |
 | `--stdout` | Print to stdout instead of writing a file |
 
+Value flags must have a non-empty value. The CLI exits with code 2 if a value is missing, if `--export` is not `md`/`json`/`html`, if `--out` is a directory or is in a directory that doesn't exist, or if `--since` can't be parsed. Accepted `--since` forms are `"24 hours ago"`, `2.weeks.ago`, `yesterday`, `last week`, `2026-11-01`, ISO timestamps and `@<unix>`. If `git log` returns no commits, the CLI prints a warning to stderr.
+
 What it scans in the target path:
 
 - `.git` — `git log` (commit hash, author, message, files)

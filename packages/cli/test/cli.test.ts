@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseArgs, run, scanPath } from "../src/cli";
+import { parseArgs, run, scanPath, isValidSince } from "../src/cli";
 
 let repo: string;
 
@@ -94,17 +94,60 @@ describe("run", () => {
     expect(run(["scan", repo, "--since"], { stdout: () => {}, stderr: () => {} })).toBe(2);
   });
 
-  it("warns when git returns empty log for --since", () => {
+  it("errors on invalid --export value", () => {
+    expect(() => parseArgs(["scan", "/tmp/x", "--export", "yaml"])).toThrow(/invalid value for --export/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--export=pdf"])).toThrow(/invalid value for --export/);
+  });
+
+  it("errors on empty or whitespace flag values", () => {
+    expect(() => parseArgs(["scan", "/tmp/x", "--title", ""])).toThrow(/missing value for --title/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--notes", "   "])).toThrow(/missing value for --notes/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--out", "--stdout"])).toThrow(/missing value for --out/);
+    expect(() => parseArgs(["scan", "/tmp/x", "--title="])).toThrow(/missing value for --title/);
+  });
+
+  it("errors on an unparseable --since range", () => {
+    expect(() => parseArgs(["scan", "/tmp/x", "--since", "bogus range"])).toThrow(/invalid value for --since/);
     let err = "";
     const code = run(["scan", repo, "--since", "bogus range", "--stdout"], { stdout: () => {}, stderr: (s) => (err += s) });
+    expect(code).toBe(2);
+    expect(err).toMatch(/invalid value for --since: 'bogus range'/);
+  });
+
+  it("errors when --out is a directory or its parent is missing", () => {
+    let err = "";
+    expect(run(["scan", repo, "--out", repo], { stdout: () => {}, stderr: (s) => (err += s) })).toBe(2);
+    expect(err).toMatch(/is a directory/);
+    err = "";
+    expect(run(["scan", repo, "--out", join(repo, "no-such-dir", "r.md")], { stdout: () => {}, stderr: (s) => (err += s) })).toBe(2);
+    expect(err).toMatch(/directory not found/);
+  });
+
+  it("warns when git returns empty log for --since", () => {
+    let err = "";
+    const code = run(["scan", repo, "--since", "2099-01-01", "--stdout"], { stdout: () => {}, stderr: (s) => (err += s) });
     expect(code).toBe(0);
-    expect(err).toMatch(/no git commits/);
+    expect(err).toMatch(/git log returned no commits/);
   });
 
   it("does not warn when git returns commits for --since", () => {
     let err = "";
     const code = run(["scan", repo, "--since", "2020-01-01", "--stdout"], { stdout: () => {}, stderr: (s) => (err += s) });
     expect(code).toBe(0);
-    expect(err).not.toMatch(/no git commits/);
+    expect(err).not.toMatch(/no commits/);
+  });
+});
+
+describe("isValidSince", () => {
+  it("accepts common git date forms", () => {
+    for (const s of ["24 hours ago", "2.weeks.ago", "1 day 3 hours ago", "3 days", "yesterday", "last week", "now", "2026-11-01", "2026-11-01T10:00:00Z", "Nov 1 2026", "@1700000000"]) {
+      expect(isValidSince(s), s).toBe(true);
+    }
+  });
+
+  it("rejects garbage", () => {
+    for (const s of ["", "   ", "bogus range", "foo 1", "5", "24 hourz ago", "tomorrowish"]) {
+      expect(isValidSince(s), s).toBe(false);
+    }
   });
 });
