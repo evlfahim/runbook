@@ -70,8 +70,11 @@ const server = http.createServer(async (req, res) => {
       const dir = url.searchParams.get("path");
       const since = url.searchParams.get("since") || undefined;
       if (!dir) return send(res, 400, { error: "missing path" });
+      if (!existsSync(dir)) return send(res, 400, { error: `path not found: ${dir}` });
+      let st; try { st = statSync(dir); } catch { return send(res, 400, { error: `path not found: ${dir}` }); }
+      if (!st.isDirectory()) return send(res, 400, { error: `path not a directory: ${dir}` });
       const { events, skipped, error } = scanPath(dir, since);
-      if (error) return send(res, 400, { error });
+      if (error) return send(res, 400, { error: `${error} (path: ${dir})` });
       const checklist = generateChecklist(events);
       return send(res, 200, { events, checklist, skippedFiles: skipped, source: "path", path: dir });
     }
